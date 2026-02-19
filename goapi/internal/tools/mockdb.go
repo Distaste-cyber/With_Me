@@ -21,6 +21,7 @@ type Post struct {
 	Body       string `gorm:"type:text"`
 	Rating     string
 	UserID     uint
+	Author     User `gorm:"foreignKey:UserID"`
 }
 
 // func (d *mockDB) GetUserLoginDetails(username string) *LoginDetails {

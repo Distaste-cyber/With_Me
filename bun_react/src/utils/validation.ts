@@ -14,20 +14,7 @@ const userResponseSchema = z.object({
         Username: z.string(),
 })
 
-export type userResponseType = z.infer<typeof userResponseSchema>
 
-const postResponseSchema = z.object({
-        ID: z.uint32(),
-        Title: z.string(),
-        MediaTitle: z.string(),
-        MediaLink: z.url(),
-        MediaImage: z.url(),
-        Rating: z.string(),
-        Body: z.string(),
-        UserID: z.uint32()
-})
-
-export type postResponseType = z.infer<typeof postResponseSchema>
 export enum Rating {
         MARVEL = "Marvel",
         EXPERIENCE = "Experience",
@@ -41,3 +28,19 @@ export enum Rating {
 export const ratingSchema = z.enum(Rating, {
         message: "Please select a valid rating"
 })
+
+export type userResponseType = z.infer<typeof userResponseSchema>
+
+const postResponseSchema = z.object({
+        ID: z.uint32(),
+        Title: z.string(),
+        MediaTitle: z.string(),
+        MediaLink: z.url(),
+        MediaImage: z.url(),
+        Rating: ratingSchema,
+        Body: z.string(),
+        UserID: z.uint32(),
+        Author: userResponseSchema
+})
+
+export type postResponseType = z.infer<typeof postResponseSchema>

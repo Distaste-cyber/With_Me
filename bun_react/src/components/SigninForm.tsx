@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { toast } from "sonner"
 import { useNavigate } from "react-router-dom"
+import { useAuth } from "@/context/AuthContext"
 
 const signinSchema = z.object({
     email: z.email({ message: "Please enter a valid email"}),
@@ -18,6 +19,7 @@ export default function SigninForm(){
 
     const [error, setError] = useState<string | null>(null)
     const navigate = useNavigate()
+    const { login } = useAuth()
 
     const form = useForm<signinValues>({
         resolver: zodResolver(signinSchema),
@@ -43,7 +45,7 @@ export default function SigninForm(){
             throw new Error(`HTTP error! status : ${res.status}`)
         }
         const resData = await res.json()
-        localStorage.setItem("JWT_token", resData.AccessToken)
+        login(resData.AccessToken)
         toast.success("Sign In was succesful!")
         window.location.href = "/";
         navigate("/", { replace: true})

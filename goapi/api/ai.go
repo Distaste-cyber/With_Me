@@ -33,7 +33,7 @@ type CreateUserResponse struct {
 }
 
 type CreatePostParam struct {
-	Title  string
+	Title      string
 	MediaTitle string
 	MediaLink  string
 	MediaImage string
@@ -42,7 +42,7 @@ type CreatePostParam struct {
 }
 
 type CreatePostResponse struct {
-	ID	   uint
+	ID         uint
 	Title      string
 	MediaTitle string
 	MediaLink  string
@@ -50,6 +50,18 @@ type CreatePostResponse struct {
 	Rating     string
 	Body       string
 	UserID     uint
+}
+
+type GetPostResponse struct {
+	ID         uint
+	Title      string
+	MediaTitle string
+	MediaLink  string
+	MediaImage string
+	Rating     string
+	Body       string
+	UserID     uint
+	Author     CreateUserResponse
 }
 
 type LoginParam struct {

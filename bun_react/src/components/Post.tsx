@@ -1,24 +1,34 @@
-import { useParams, useNavigate } from "react-router-dom"
+import { useParams, useNavigate, useMatch } from "react-router-dom"
 import { useState, useEffect } from "react"
-import { type userResponseType, type postResponseType } from "@/utils/validation"
+import { type postResponseType } from "@/utils/validation"
 import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
+import { useAuth } from "@/context/AuthContext"
+import { jwtDecode } from "jwt-decode"
+import { Outlet } from "react-router-dom"
 
 
 export default function Post(){
-    const token = localStorage.getItem("JWT_token")
+    const { token, isAuthenticated} = useAuth()
     const navigate = useNavigate()
+     const isPostEdit = useMatch("/posts/:id/edit")
+
+    useEffect(() => {
+        if (!isAuthenticated) {
+            navigate("/signin", { replace: true })
+        }
+    }, [isAuthenticated, navigate])
+    const payload  = jwtDecode<{ sub: string}>(token)
+    console.log(payload)
+    
 
     const [post, setPost] = useState<postResponseType | null>(null)
-    const [user, setUser] = useState<userResponseType | null>(null)
 
     const {id} = useParams()
 
-     useEffect(() => {
-        if (!token) {
-            navigate("/signin", { replace: true })
-        }
-    }, [token, navigate])
+    
+
+
 
     // fetch post
     useEffect(() => {
@@ -37,64 +47,58 @@ export default function Post(){
                 }
 
                 const data = await res.json()
+                console.log(data)
                 setPost(data)
             } catch (err) {
                 console.error(err)
             }
+            
         }
 
         fetchPost()
+
     }, [id, token])
 
-    // fetch user AFTER post exists
-    useEffect(() => {
-        if (!post?.UserID || !token) return
-
-        const fetchUser = async () => {
-            try {
-                const res = await fetch(
-                    `http://localhost:4000/users/${post.UserID}`,
-                    {
-                        headers: {
-                            Authorization: `Bearer ${token}`,
-                        },
-                    }
-                )
-
-                if (!res.ok) {
-                    throw new Error(`HTTP error! status: ${res.status}`)
-                }
-
-                const data = await res.json()
-                setUser(data)
-            } catch (err) {
-                console.error(err)
-            }
-        }
-
-        fetchUser()
-    }, [post?.UserID, token])
-   
 
     if(!post){
         return <h2>
         Post Not Found
         </h2>
     }
+    const isOwner = Number(payload.sub) === post.UserID
+    const handleDelete = async () => {
+        try {
+                const res = await fetch(`http://localhost:4000/posts/${id}`, {
+                    method: "DELETE",
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                    },
+                })
 
+                if (!res.ok) {
+                    throw new Error(`HTTP error! status: ${res.status}`)
+                }
 
+                navigate("/posts")
+            } catch (err) {
+                console.error(err)
+            }
+    }
 
-
-    console.log(user)
-
-    return <div className="-w-screen h-full flex align-center justify-center flex-col">
-        <h1 className="text-2xl font-bold text-white">{post.Title}</h1>
-        <div className="flex flex-row px-4 py-2 mt-4">
-            <img src={post.MediaImage} alt={post.Title} className=" w-[40%] max-h-[40%] rounded-md shadow-md shadow-[#a3cdfd] mr-2" />
-            <div className="flex flex-col space-y-1 px-2 max-w-[60%] h-[40%]">
+    return (
+    <>{
+        !isPostEdit  &&
+    <div className="w-[70%] min-h-screen flex flex-col items-center">
+    <div className="flex flex-row px-4 py-2 pt-4 mt-4  place-items-end w-full pl-24">
+            
+            <img src={post.MediaImage} alt={post.Title} width={250}  className="h-80 rounded-md shadow-md shadow-[#a3cdfd] mr-2 " />
+            <div className="flex flex-col space-y-1 px-8 pt-8 h-80 items-center ">
+            <h2 className="text-2xl font-bold text-white mt-2">
+            {post.Title? post.Title : "Title Not Found"}
+            </h2>
             <a href={post.MediaLink}><h2 className="text-xl font-bold text-[#60A5FA]">{post.MediaTitle}</h2></a>
-            <h3 className="font-bold text-lg text-white">Post Author : {user?.Username}</h3>
-            <div className="w-[200] h-[60] rounded-[30] mt-4 bg-[#60A5FA] flex items-center justify-center">
+            <h3 className="font-bold text-lg text-white">Post Author : {post.Author?.Username}</h3>
+            <div className="w-[200px] h-[60px] rounded-[30px] mt-4 bg-[#3767a2] flex items-center justify-center">
                 <p className="text-lg font-bold text-white text-center">{post.Rating} With Me</p>
             </div>
             </div>
@@ -105,5 +109,19 @@ export default function Post(){
                 {post.Body}
             </ReactMarkdown>
         </article>
+     { isOwner && 
+        <div className="px-6 py-2 flex flex-row w-full">
+            <button onClick={() => { navigate(`/posts/${id}/edit`)}} className="py-2 font-bold px-4 mx-1 rounded-md text-[#0C4A6E] bg-gray-200 hover:text-[#1E293B] transition-colors duration-300 cursor-pointer active:text-black">
+                 Edit Post
+            </button>
+            <button onClick={handleDelete}  className="py-2 ml-auto font-bold px-4 mx-1 rounded-md bg-[#b80101] text-white hover:bg-[#770000] transition-colors duration-300 cursor-pointer active:bg-[#760000]">
+                 Delete Post
+            </button>
+        </div>
+    }
     </div>
+    }
+    <Outlet></Outlet>
+    </>
+    )
 }

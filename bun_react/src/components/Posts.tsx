@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react"
 import { type postResponseType } from "@/utils/validation"
 import { Link, Outlet, useMatch } from "react-router-dom"
-import Post from "./Post"
+import { useAuth } from "@/context/AuthContext"
 
 export default function Posts(){
-    const token = localStorage.getItem("JWT_token")
-    if (!token){
+    const { token, isAuthenticated } = useAuth()
+    if (!isAuthenticated){
         return <div>
             <h2>Please Sign In First</h2>
         </div>
@@ -13,6 +13,7 @@ export default function Posts(){
     const [posts, setPosts] = useState<postResponseType[] | null>(null)
 
     const isPostDetail = useMatch("/posts/:id")
+    const isPostEdit = useMatch("/posts/:id/edit")
 
     useEffect(() => {
         const loadPosts = async () => {
@@ -46,8 +47,8 @@ export default function Posts(){
             Posts
         </h2>
     }
-    return <>{ 
-         !isPostDetail && 
+    return <div className="pt-32">{ 
+         !isPostDetail && !isPostEdit && 
          <div className="w-screen h-full px-6 py-4 flex flex-col justify-center space-y-2">
         {
             posts && posts.map(post => (
@@ -68,7 +69,7 @@ export default function Posts(){
     </div>
 }
     <Outlet/>
-    </>
+    </div>
 
 
 

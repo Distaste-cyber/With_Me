@@ -10,6 +10,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import "react-markdown-editor-lite/lib/index.css"
 import { toast } from "sonner"
 import { useNavigate } from "react-router-dom"
+import { useAuth } from "@/context/AuthContext"
 
 
 
@@ -25,7 +26,6 @@ const createPostSchema = z.object({
     body: z.string()
             .min(1, { message: "Please add a content body"})
             .min(500, { message: "The post body must be at least 500 characters long"}),
-    author_name: z.string().min(1, {  message: "Please add an author name"})
 
 })
 
@@ -34,8 +34,15 @@ type createPostValues = z.infer<typeof createPostSchema>
 export default function CreatePost(){
     const [error, setError] = useState<string | null>(null)
     const mdParser = new MarkdownIt()
+    const naviagate = useNavigate()
 
     const navigate = useNavigate()
+    const { token, isAuthenticated} = useAuth()
+
+    if (!isAuthenticated){
+        navigate("/signin", { replace: true})
+        return
+    }
 
     const form = useForm<createPostValues>({
         resolver: zodResolver(createPostSchema),
@@ -45,7 +52,6 @@ export default function CreatePost(){
             media_link_url: "",
             media_image_url: "",
             rating: undefined,
-            author_name: "",
         }
     })
 
@@ -59,7 +65,7 @@ export default function CreatePost(){
             method: "POST",
             headers: {
                 'Content-Type': 'application/json',
-                'Authorization': `Bearer ${localStorage.getItem("JWT_token")}`
+                'Authorization': `Bearer ${token}`
             },
             body: JSON.stringify({
                 Title: data.post_title,
@@ -151,13 +157,6 @@ export default function CreatePost(){
         {bodyLength} / 500 characters
         </p>
 
-        <label htmlFor="post-title" className="text-md md:text-lg text-[#94A3B8] text-left">Post Author</label>
-        <input type="text" className="w-[80%] placeholder:text-[#94A3B8] py-1.5 px-3 rounded-md border border-white" placeholder="Enter the Author Name" {...form.register("author_name")}/>
-        { errors.author_name && (
-            <p className="text-sm text-red-600">
-                { errors.author_name.message}
-            </p>
-        )}
         
         <button className="w-[80%] bg-[#38BDF8] disabled:bg-gray-400 text-[#0F172A] text-lg hover:text-xl px-4 py-2 rounded-md font-bold mt-8 mb-2"  type="submit" disabled={loading || bodyLength<500} > Create Post </button>
         

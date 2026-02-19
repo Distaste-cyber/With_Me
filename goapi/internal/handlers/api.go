@@ -24,6 +24,8 @@ func (h *Handler) Handler(r *chi.Mux) {
 		router.Post("/", h.CreatePost)
 		router.Get("/", h.GetPosts)
 		router.Get("/{id}", h.GetPostByID)
+		router.Delete("/{id}", h.DeletePostByID)
+		router.Patch("/{id}", h.UpdatePostByID)
 	})
 
 	r.Route("/users", func(router chi.Router) {
