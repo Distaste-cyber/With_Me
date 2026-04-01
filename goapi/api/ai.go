@@ -2,7 +2,9 @@ package api
 
 import (
 	"encoding/json"
+	"goapi/internal/tools"
 	"net/http"
+	"time"
 )
 
 type CoinBalanceParams struct {
@@ -27,9 +29,27 @@ type CreateUserParam struct {
 }
 
 type CreateUserResponse struct {
-	Id       uint
-	Username string
-	Email    string
+	Id        uint
+	Username  string
+	Email     string
+	CreatedAt time.Time
+	UpdatedAt time.Time
+}
+
+type GetUserResponse struct {
+	Id        uint
+	Username  string
+	Email     string
+	CreatedAt time.Time
+}
+
+type GetUserPageResponse struct {
+	Id        uint
+	Username  string
+	Email     string
+	CreatedAt time.Time
+	Posts     []tools.Post
+	Reactions []tools.Reaction
 }
 
 type CreatePostParam struct {
@@ -50,6 +70,9 @@ type CreatePostResponse struct {
 	Rating     string
 	Body       string
 	UserID     uint
+	Reactions  []Reaction
+	CreatedAt  time.Time
+	UpdatedAt  time.Time
 }
 
 type GetPostResponse struct {
@@ -61,7 +84,22 @@ type GetPostResponse struct {
 	Rating     string
 	Body       string
 	UserID     uint
-	Author     CreateUserResponse
+	Author     GetUserResponse
+	Reactions  []Reaction
+	CreatedAt  time.Time
+	UpdatedAt  time.Time
+}
+
+type Reaction struct {
+	ID     uint
+	PostID uint
+	UserID uint
+	Type   string
+}
+
+type PostLikeUpdateParam struct {
+	ID       uint
+	Reaction string
 }
 
 type LoginParam struct {

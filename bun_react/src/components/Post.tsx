@@ -12,19 +12,22 @@ export default function Post(){
     const { token, isAuthenticated} = useAuth()
     const navigate = useNavigate()
      const isPostEdit = useMatch("/posts/:id/edit")
+    const [reaction, setReaction ] = useState<string>("")
 
     useEffect(() => {
         if (!isAuthenticated) {
             navigate("/signin", { replace: true })
         }
     }, [isAuthenticated, navigate])
-    const payload  = jwtDecode<{ sub: string}>(token)
-    console.log(payload)
+    const payload  = token ? jwtDecode<{ sub: string}>(token) : null
+    if (!payload) return;
+
     
 
     const [post, setPost] = useState<postResponseType | null>(null)
 
     const {id} = useParams()
+
 
     
 
@@ -38,7 +41,7 @@ export default function Post(){
             try {
                 const res = await fetch(`http://localhost:4000/posts/${id}`, {
                     headers: {
-                        Authorization: `Bearer ${token}`,
+                       'Authorization': `Bearer ${token}`,
                     },
                 })
 
@@ -55,9 +58,48 @@ export default function Post(){
             
         }
 
+
         fetchPost()
 
     }, [id, token])
+
+    useEffect(() => {
+        if (!post?.Reactions) return
+
+        const rect = post.Reactions.find(
+            r => r.UserID === Number(payload?.sub)
+        )
+
+        if (rect) {
+            setReaction(rect.Type)
+        }
+
+    }, [post, payload])
+
+
+    const updateReaction = async (type : string) => {
+        const url = "http://localhost:4000/posts/reaction";
+        const res = await fetch(url, {
+            method: "PATCH",
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                ID: post?.ID,
+                Reaction: type
+             })
+        })
+
+        if (!res.ok){
+            console.error("reaction failed")
+            return
+        }
+
+        setReaction(prev => prev === type ? "" : type)
+
+    }
+
 
 
     if(!post){
@@ -65,7 +107,7 @@ export default function Post(){
         Post Not Found
         </h2>
     }
-    const isOwner = Number(payload.sub) === post.UserID
+    const isOwner = Number(payload?.sub) === post.UserID
     const handleDelete = async () => {
         try {
                 const res = await fetch(`http://localhost:4000/posts/${id}`, {
@@ -84,6 +126,9 @@ export default function Post(){
                 console.error(err)
             }
     }
+
+
+    
 
     return (
     <>{
@@ -119,6 +164,15 @@ export default function Post(){
             </button>
         </div>
     }
+    <div className="px-6 py-2 flex flex-row w-full items-center justify-center">
+         <button onClick={() => {updateReaction("like")}} className={`py-2 font-bold px-4 mx-1 rounded-md ${reaction === "like" ?  "text-[#0C4A6E] bg-gray-200 hover:text-[#1E293B]" : "bg-[#0C4A6E] text-gray-200 hover:bg-[#1E293B]"} transition-colors duration-300 cursor-pointer active:text-black`}>
+                 Like
+        </button>
+         <button onClick={() => {updateReaction("dislike")}}  className={`py-2 font-bold px-4 mx-1 rounded-md ${reaction === "dislike" ?  "text-[#0C4A6E] bg-gray-200 hover:text-[#1E293B]" : "bg-[#0C4A6E] text-gray-200 hover:bg-[#1E293B]"} transition-colors duration-300 cursor-pointer active:text-black`}>
+                 Dislike
+        </button>
+    </div>
+        
     </div>
     }
     <Outlet></Outlet>

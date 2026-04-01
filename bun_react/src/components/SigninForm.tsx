@@ -7,6 +7,8 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { toast } from "sonner"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "@/context/AuthContext"
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 
 const signinSchema = z.object({
     email: z.email({ message: "Please enter a valid email"}),
@@ -18,6 +20,7 @@ type signinValues = z.infer<typeof signinSchema>
 export default function SigninForm(){
 
     const [error, setError] = useState<string | null>(null)
+    const [showPassword, setShowPassword] = useState<boolean>(false)
     const navigate = useNavigate()
     const { login } = useAuth()
 
@@ -70,7 +73,15 @@ export default function SigninForm(){
             </p>
         )}
         <label htmlFor="password" className="text-md md:text-lg text-[#94A3B8] text-left">Password</label>
-        <input type="password" className="w-[80%] placeholder:text-[#94A3B8] py-1.5 px-3 rounded-md border border-white" placeholder="Enter your password" {...form.register("password")}/>
+        <div className="flex flex-row space-x-4 ">
+        <input type={showPassword? "text" : "password"} className="w-[80%] placeholder:text-[#94A3B8] py-1.5 px-3 rounded-md border border-white" placeholder="Enter your password" {...form.register("password")}/>
+        <button className="bg-[#38BDF8] disabled:bg-gray-400 text-[#0F172A] text-lg px-2 py-2 rounded-md font-bold" type="button" onClick={() => setShowPassword(prev => !prev)} > 
+         { showPassword? 
+            <VisibilityIcon className="text-[#0F172A]"/> :
+            <VisibilityOffIcon className="text-[#0F172A]"/>
+        }    
+         </button>
+        </div>
         { errors.password && (
             <p className="text-sm text-red-600">
                 { errors.password.message}

@@ -47,9 +47,11 @@ func (h *Handler) CreateUser(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var response = api.CreateUserResponse{
-		Id:       user.ID,
-		Username: user.Username,
-		Email:    user.Email,
+		Id:        user.ID,
+		Username:  user.Username,
+		Email:     user.Email,
+		CreatedAt: user.CreatedAt,
+		UpdatedAt: user.UpdatedAt,
 	}
 
 	w.Header().Set("Content-Type", "application/json")
@@ -118,17 +120,15 @@ func (h *Handler) GetUsers(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var users []api.CreateUserResponse
-	result := h.DB.Model(&tools.User{}).Select(`id, username, email`).Scan(&users)
+	result := h.DB.Model(&tools.User{}).Limit(10).Find(&users)
 
 	if result.Error != nil {
 		log.Error(result.Error)
 		api.InternalErrorHandler(w)
 	}
 
-	var response []api.CreateUserResponse = users
-
 	w.Header().Set("Content-Type", "application/json")
-	err := json.NewEncoder(w).Encode(response)
+	err := json.NewEncoder(w).Encode(users)
 	if err != nil {
 		log.Error(err)
 		api.InternalErrorHandler(w)
@@ -152,7 +152,7 @@ func (h *Handler) GetUserByID(w http.ResponseWriter, r *http.Request) {
 
 	var user api.CreateUserResponse
 	result := h.DB.Model(&tools.User{}).
-		Where("id = ?", id).Select(`id, username, email`).Scan(&user)
+		Where("id = ?", id).Find(&user)
 
 	if result.Error != nil {
 		log.Error(result.Error)
@@ -160,6 +160,46 @@ func (h *Handler) GetUserByID(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var response api.CreateUserResponse = user
+
+	w.Header().Set("Content-Type", "application/json")
+	err = json.NewEncoder(w).Encode(response)
+	if err != nil {
+		log.Error(err)
+		api.InternalErrorHandler(w)
+		return
+	}
+}
+
+func (h *Handler) GetUserPageData(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	var userIdParam = chi.URLParam(r, "id")
+
+	UserID, err := strconv.Atoi(userIdParam)
+
+	if err != nil {
+		http.Error(w, "Invalid User ID", http.StatusBadRequest)
+	}
+
+	var user tools.User
+	result := h.DB.Preload("Posts").Preload("Reactions").First(&user, UserID)
+
+	if result.Error != nil {
+		log.Error(result.Error)
+		api.InternalErrorHandler(w)
+	}
+
+	var response = api.GetUserPageResponse{
+		Id:        user.ID,
+		Email:     user.Email,
+		Username:  user.Username,
+		CreatedAt: user.CreatedAt,
+		Posts:     user.Posts,
+		Reactions: user.Reactions,
+	}
 
 	w.Header().Set("Content-Type", "application/json")
 	err = json.NewEncoder(w).Encode(response)

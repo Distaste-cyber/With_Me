@@ -6,10 +6,11 @@ import (
 
 type User struct {
 	gorm.Model
-	Username string
-	Email    string `gorm:"unique;not null"`
-	Hash     string
-	Posts    []Post
+	Username  string
+	Email     string `gorm:"unique;not null"`
+	Hash      string
+	Posts     []Post
+	Reactions []Reaction
 }
 
 type Post struct {
@@ -20,8 +21,21 @@ type Post struct {
 	MediaImage string
 	Body       string `gorm:"type:text"`
 	Rating     string
+	Dislikes   int
+	Likes      int
 	UserID     uint
 	Author     User `gorm:"foreignKey:UserID"`
+	Reactions  []Reaction
+}
+
+type Reaction struct {
+	ID     uint   `gorm:"primaryKey"`
+	UserID uint   `gorm:"index;not null"`
+	PostID uint   `gorm:"index;not null"`
+	Type   string `gorm:"type:varchar(10);not null"`
+
+	User User
+	Post Post
 }
 
 // func (d *mockDB) GetUserLoginDetails(username string) *LoginDetails {

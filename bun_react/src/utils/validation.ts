@@ -1,3 +1,4 @@
+import Post from "@/components/Post";
 import {email, string, uint32, z} from "zod"
 
 export const passwordSchema = z
@@ -31,6 +32,15 @@ export const ratingSchema = z.enum(Rating, {
 
 export type userResponseType = z.infer<typeof userResponseSchema>
 
+export const reactionSchema = z.object({
+        ID: z.uint32(),
+        PostID: z.uint32(),
+        UserID: z.uint32(),
+        Type: z.string()
+})
+
+export type reactionResponseType = z.infer<typeof reactionSchema>
+
 const postResponseSchema = z.object({
         ID: z.uint32(),
         Title: z.string(),
@@ -38,9 +48,22 @@ const postResponseSchema = z.object({
         MediaLink: z.url(),
         MediaImage: z.url(),
         Rating: ratingSchema,
+        Likes: z.int(),
+        Dislikes: z.int(),
         Body: z.string(),
         UserID: z.uint32(),
-        Author: userResponseSchema
+        Author: userResponseSchema,
+        Reactions: z.array(reactionSchema),
 })
 
 export type postResponseType = z.infer<typeof postResponseSchema>
+
+
+const userWithPostsResponseSchema = z.object({
+        ID: z.uint32(),
+        Email: z.email(),
+        Username: z.string(),
+        Posts: z.array(postResponseSchema),
+})
+
+export type userWithPostsResponseType = z.infer<typeof userWithPostsResponseSchema>

@@ -27,7 +27,7 @@ func NewDatabase(dbURL string) (DatabaseInterface, error) {
 		return nil, err
 	}
 
-	if err := db.AutoMigrate(&User{}, &Post{}); err != nil {
+	if err := db.AutoMigrate(&User{}, &Post{}, &Reaction{}); err != nil {
 		log.Println(err)
 		return nil, err
 	}

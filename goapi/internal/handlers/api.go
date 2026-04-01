@@ -26,6 +26,7 @@ func (h *Handler) Handler(r *chi.Mux) {
 		router.Get("/{id}", h.GetPostByID)
 		router.Delete("/{id}", h.DeletePostByID)
 		router.Patch("/{id}", h.UpdatePostByID)
+		router.Patch("/reaction", h.UpdatePostReaction)
 	})
 
 	r.Route("/users", func(router chi.Router) {
@@ -36,6 +37,7 @@ func (h *Handler) Handler(r *chi.Mux) {
 			protected.Get("/", h.GetUsers)
 			protected.Get("/{id}", h.GetUserByID)
 			protected.Get("/{id}/posts", h.GetPostsByUserID)
+			protected.Get("/{id}/page", h.GetUserPageData)
 		})
 	})
 }

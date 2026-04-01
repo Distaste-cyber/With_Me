@@ -7,6 +7,8 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { toast } from "sonner"
 import { useNavigate } from "react-router-dom"
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 
 
 const signupSchema = z.object({
@@ -26,6 +28,8 @@ type signupValues = z.infer<typeof signupSchema>
 export default function SignupForm(){
 
     const [error, setError] = useState<string | null>(null)
+    const [showPassword, setShowPassword] = useState<boolean>(false)
+    const [showConfirmPassword, setShowConfirmPassword] = useState<boolean>(false)
 
     const navigate = useNavigate()
 
@@ -81,20 +85,37 @@ export default function SignupForm(){
         )}
         <label htmlFor="email" className="text-md md:text-lg text-[#94A3B8] text-left">Email</label>
         <input type="text" className="w-[80%] placeholder:text-[#94A3B8] py-1.5 px-3 rounded-md border border-white" placeholder="Enter your email" {...form.register("email")}/>
+
         { errors.email && (
             <p className="text-sm text-red-600">
                 { errors.email.message}
             </p>
         )}
         <label htmlFor="password" className="text-md md:text-lg text-[#94A3B8] text-left">Password</label>
-        <input type="password" className="w-[80%] placeholder:text-[#94A3B8] py-1.5 px-3 rounded-md border border-white" placeholder="Enter your password" {...form.register("password")}/>
+        <div className="flex flex-row space-x-4">
+        <input type={showPassword? "text" : "password"} className="w-[80%] placeholder:text-[#94A3B8] py-1.5 px-3 rounded-md border border-white" placeholder="Enter your password" {...form.register("password")}/>
+        <button type="button" className=" bg-[#38BDF8] disabled:bg-gray-400 text-[#0F172A] text-lg  px-2 py-2 rounded-md font-bold"  onClick={() => setShowPassword(prev => !prev)} > 
+         { showPassword? 
+            <VisibilityIcon className="text-[#0F172A]"/> :
+            <VisibilityOffIcon className="text-[#0F172A]"/>
+        }    
+         </button>
+        </div>
         { errors.password && (
             <p className="text-sm text-red-600">
                 { errors.password.message}
             </p>
         )}
         <label htmlFor="confirmPassword" className="text-md md:text-lg text-[#94A3B8] text-left">Confirm Password</label>
-        <input type="password" className="w-[80%] placeholder:text-[#94A3B8] py-1.5 px-3 rounded-md border border-white" placeholder="Confirm your password" {...form.register("confirmPassword")}/>
+        <div className="flex flex-row space-x-4">
+        <input type={showConfirmPassword? "text" : "password"} className="w-[80%] placeholder:text-[#94A3B8] py-1.5 px-3 rounded-md border border-white" placeholder="Confirm your password" {...form.register("confirmPassword")}/>
+        <button className="bg-[#38BDF8] disabled:bg-gray-400 text-[#0F172A] text-lg  px-2 py-2 rounded-md font-bold" type="button" onClick={() => setShowConfirmPassword(prev => !prev)} > 
+         { showConfirmPassword? 
+            <VisibilityIcon className="text-[#0F172A]"/> :
+            <VisibilityOffIcon className="text-[#0F172A]"/>
+        }    
+         </button>
+        </div>
         { errors.confirmPassword && (
             <p className="text-sm text-red-600">
                 { errors.confirmPassword.message}
